@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: openlens-osint
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DEMO_MODE
+        value: "false"
+      - key: HTTP_TIMEOUT_SECONDS
+        value: "4.0"
+      - key: DNS_TIMEOUT_SECONDS
+        value: "3.0"
+      - key: CT_TIMEOUT_SECONDS
+        value: "4.0"
+      - key: RATE_LIMIT_REQUESTS
+        value: "20"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
