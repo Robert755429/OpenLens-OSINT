@@ -2,6 +2,7 @@ import asyncio
 import dns.asyncresolver
 import dns.exception
 import dns.rdatatype
+import dns.resolver
 from app.models.schemas import DnsRecords
 
 
@@ -10,9 +11,20 @@ def _clean_txt_value(rdata_strings: list[bytes]) -> str:
 
 
 async def _query_rrset(resolver: dns.asyncresolver.Resolver, qname: str, rdtype: str) -> list[str]:
+    empty_answer_exc = getattr(dns.asyncresolver, "EmptyAnswer", None)
+    ignored_excs: tuple[type[BaseException], ...] = (
+        dns.resolver.NXDOMAIN,
+        dns.resolver.NoAnswer,
+        *(
+            (empty_answer_exc,)
+            if isinstance(empty_answer_exc, type) and issubclass(empty_answer_exc, BaseException)
+            else ()
+        ),
+    )
+
     try:
         ans = await resolver.resolve(qname, rdtype)
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.EmptyAnswer):
+    except ignored_excs:
         return []
     except dns.exception.DNSException as exc:
         raise RuntimeError(f"Errore query {rdtype} per {qname}: {exc}") from exc
@@ -82,4 +94,3 @@ async def collect_dns_records(domain: str, timeout_seconds: float = 3.0) -> DnsR
         dmarc=dmarc_record,
         errors=errors,
     )
-
