@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -37,6 +38,17 @@ def create_app() -> FastAPI:
         version="1.0.0",
         debug=settings.app_env.lower() == "development",
         lifespan=lifespan,
+    )
+
+    # Abilita CORS per permettere al sito statico di keep-alive di chiamare /api/health
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "https://openlens-keepalive.onrender.com",
+        ],
+        allow_credentials=False,
+        allow_methods=["GET"],
+        allow_headers=["*"],
     )
 
     register_exception_handlers(app)
