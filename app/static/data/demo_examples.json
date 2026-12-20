@@ -1,0 +1,102 @@
+{
+  "example.org": {
+    "domain": "example.org",
+    "scanned_at": "2026-12-20T09:00:00+00:00",
+    "mode": "demo",
+    "passive_only": true,
+    "dns": {
+      "a": ["93.184.216.34"],
+      "aaaa": ["2606:2800:220:1:248:1893:25c8:1946"],
+      "mx": [],
+      "ns": ["a.iana-servers.net", "b.iana-servers.net"],
+      "txt": ["v=spf1 -all"],
+      "spf": "v=spf1 -all",
+      "dmarc": null,
+      "errors": []
+    },
+    "ct": {
+      "subdomains": ["example.org", "www.example.org"],
+      "total_found": 2,
+      "truncated": false,
+      "source_status": "demo",
+      "note": "Dataset locale offline caricato dal browser."
+    },
+    "headers": {
+      "final_url": "https://example.org/",
+      "status_code": 200,
+      "checks": [
+        {"name": "Strict-Transport-Security", "present": false, "value": null, "recommendation": "Abilita HSTS."},
+        {"name": "Content-Security-Policy", "present": false, "value": null, "recommendation": "Configura CSP."},
+        {"name": "X-Frame-Options", "present": false, "value": null, "recommendation": "Imposta X-Frame-Options."},
+        {"name": "X-Content-Type-Options", "present": false, "value": null, "recommendation": "Imposta nosniff."},
+        {"name": "Referrer-Policy", "present": false, "value": null, "recommendation": "Imposta Referrer-Policy."}
+      ],
+      "source_status": "demo",
+      "note": "Dataset locale offline."
+    },
+    "score": {
+      "score": 25,
+      "grade": "E",
+      "summary": "Esempio offline: DNS e SPF presenti, mancano DMARC e header HTTP di sicurezza.",
+      "items": [
+        {"rule_id": "dns_resolution", "label": "Risoluzione DNS (A / AAAA)", "points": 15, "max_points": 15, "passed": true, "detail": "IPv4 e IPv6 presenti."},
+        {"rule_id": "spf_record", "label": "Record SPF", "points": 10, "max_points": 15, "passed": true, "detail": "SPF presente."},
+        {"rule_id": "dmarc_record", "label": "Record DMARC", "points": 0, "max_points": 20, "passed": false, "detail": "DMARC assente."},
+        {"rule_id": "hsts_header", "label": "HSTS", "points": 0, "max_points": 15, "passed": false, "detail": "Assente."},
+        {"rule_id": "csp_header", "label": "CSP", "points": 0, "max_points": 15, "passed": false, "detail": "Assente."},
+        {"rule_id": "secondary_headers", "label": "Altri header (3)", "points": 0, "max_points": 20, "passed": false, "detail": "0/3 presenti."}
+      ]
+    },
+    "warnings": ["Modalità Demo / Offline attiva: dati locali senza chiamate di rete."]
+  },
+  "wikipedia.org": {
+    "domain": "wikipedia.org",
+    "scanned_at": "2026-12-20T09:00:00+00:00",
+    "mode": "demo",
+    "passive_only": true,
+    "dns": {
+      "a": ["208.80.154.224"],
+      "aaaa": ["2620:0:861:ed1a::1"],
+      "mx": ["mx1001.wikimedia.org"],
+      "ns": ["ns0.wikimedia.org", "ns1.wikimedia.org"],
+      "txt": ["v=spf1 include:_spf.wikimedia.org -all"],
+      "spf": "v=spf1 include:_spf.wikimedia.org -all",
+      "dmarc": "v=DMARC1; p=reject; rua=mailto:dmarc@wikimedia.org",
+      "errors": []
+    },
+    "ct": {
+      "subdomains": ["wikipedia.org", "en.wikipedia.org", "it.wikipedia.org"],
+      "total_found": 3,
+      "truncated": false,
+      "source_status": "demo",
+      "note": "Dataset locale offline."
+    },
+    "headers": {
+      "final_url": "https://wikipedia.org/",
+      "status_code": 200,
+      "checks": [
+        {"name": "Strict-Transport-Security", "present": true, "value": "max-age=106384710; includeSubDomains", "recommendation": "HSTS attivo."},
+        {"name": "Content-Security-Policy", "present": true, "value": "default-src 'self'", "recommendation": "CSP attiva."},
+        {"name": "X-Frame-Options", "present": true, "value": "SAMEORIGIN", "recommendation": "Anti-framing attivo."},
+        {"name": "X-Content-Type-Options", "present": true, "value": "nosniff", "recommendation": "MIME sniffing bloccato."},
+        {"name": "Referrer-Policy", "present": true, "value": "origin-when-cross-origin", "recommendation": "Referrer configurato."}
+      ],
+      "source_status": "demo",
+      "note": "Dataset locale offline."
+    },
+    "score": {
+      "score": 100,
+      "grade": "A",
+      "summary": "Esempio offline: configurazione completa su DNS, email security e header HTTPS.",
+      "items": [
+        {"rule_id": "dns_resolution", "label": "Risoluzione DNS (A / AAAA)", "points": 15, "max_points": 15, "passed": true, "detail": "IPv4 e IPv6 presenti."},
+        {"rule_id": "spf_record", "label": "Record SPF", "points": 15, "max_points": 15, "passed": true, "detail": "SPF presente."},
+        {"rule_id": "dmarc_record", "label": "Record DMARC", "points": 20, "max_points": 20, "passed": true, "detail": "DMARC reject."},
+        {"rule_id": "hsts_header", "label": "HSTS", "points": 15, "max_points": 15, "passed": true, "detail": "Presente."},
+        {"rule_id": "csp_header", "label": "CSP", "points": 15, "max_points": 15, "passed": true, "detail": "Presente."},
+        {"rule_id": "secondary_headers", "label": "Altri header (3)", "points": 20, "max_points": 20, "passed": true, "detail": "3/3 presenti."}
+      ]
+    },
+    "warnings": ["Modalità Demo / Offline attiva: dati locali senza chiamate di rete."]
+  }
+}
