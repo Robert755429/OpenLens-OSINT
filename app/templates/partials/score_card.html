@@ -1,0 +1,25 @@
+<section id="score-section" class="hidden rounded-xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div>
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-semibold text-slate-100">Passive Posture Score</h2>
+        <button type="button" data-explain="posture-score" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25">
+          Cos'è e perché conta?
+        </button>
+      </div>
+      <p id="score-summary" class="text-sm text-slate-300 mt-1"></p>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="text-right">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Punteggio</div>
+        <div id="score-value" class="text-3xl font-mono font-bold text-cyan-300">--/100</div>
+      </div>
+      <div id="score-grade" class="h-12 w-12 rounded-xl flex items-center justify-center font-mono font-bold text-xl bg-slate-800 text-slate-100 border border-slate-700">
+        -
+      </div>
+    </div>
+  </div>
+
+  <div id="score-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
+</section>
