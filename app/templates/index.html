@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — Ricognizione Passiva Educativa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col" data-default-demo="{{ 'true' if demo_mode_default else 'false' }}">
+  {% include "partials/navbar.html" %}
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+    <!-- Barra di scansione e preset -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="flex-1 space-y-1.5">
+          <label for="domain-input" class="block text-sm font-semibold text-slate-200">
+            Dominio pubblico da analizzare
+          </label>
+          <p class="text-xs text-slate-400">
+            Inserisci un dominio pubblico (es. <code class="text-cyan-300">example.org</code>) oppure scegli un esempio didattico qui sotto.
+          </p>
+          <input
+            id="domain-input"
+            type="text"
+            placeholder="es. example.org"
+            autocomplete="off"
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-4 py-2.5 text-base font-mono text-slate-100"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="scan-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition cursor-pointer"
+          >
+            Avvia analisi passiva
+          </button>
+          <button id="export-json-btn" type="button" disabled class="export-btn px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-mono border border-slate-700">
+            JSON
+          </button>
+          <button id="export-md-btn" type="button" disabled class="export-btn px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-mono border border-slate-700">
+            Markdown
+          </button>
+          <button id="export-html-btn" type="button" disabled class="export-btn px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-mono border border-slate-700">
+            HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- Preset sicuri -->
+      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+        <span class="text-xs text-slate-400 mr-1">Preset sicuri:</span>
+        {% for item in demo_domains %}
+        <button
+          type="button"
+          data-preset="{{ item.domain }}"
+          title="{{ item.description }}"
+          class="preset-btn text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-700 cursor-pointer"
+        >
+          {{ item.domain }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <!-- Box spiegazione didattica attiva -->
+      <div id="explain-box" class="hidden rounded-lg bg-cyan-950/40 border border-cyan-500/30 p-4 text-sm text-cyan-100 flex items-start justify-between gap-4">
+        <div>
+          <div id="explain-title" class="font-bold text-cyan-300"></div>
+          <p id="explain-body" class="text-xs sm:text-sm text-cyan-100/90 mt-1"></p>
+        </div>
+        <button id="explain-close" type="button" class="text-xs text-cyan-300 hover:text-white font-mono">Chiudi</button>
+      </div>
+
+      <!-- Avvisi o errori -->
+      <div id="alert-box" class="hidden rounded-lg p-3.5 text-sm border"></div>
+      <div id="loading-box" class="hidden rounded-lg bg-slate-950 border border-cyan-500/30 p-4 text-sm text-cyan-200 flex items-center gap-3">
+        <span class="spinner inline-block h-4 w-4 rounded-full border-2 border-cyan-400 border-t-transparent"></span>
+        <span>Interrogazione passiva di DNS, Certificate Transparency e header HTTP in corso...</span>
+      </div>
+    </section>
+
+    <!-- Score card -->
+    {% include "partials/score_card.html" %}
+
+    <!-- Griglia risultati + pannello etica -->
+    <div id="results-grid" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <!-- DNS & Email -->
+        <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-slate-100">Record DNS &amp; Sicurezza Email</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-explain="dns" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DNS</button>
+              <button type="button" data-explain="spf" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">SPF</button>
+              <button type="button" data-explain="dmarc" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">DMARC</button>
+            </div>
+          </div>
+          <div id="dns-content" class="space-y-3 text-sm"></div>
+        </section>
+
+        <!-- Header HTTP -->
+        <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-slate-100">Header HTTP di Sicurezza</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-explain="hsts" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">HSTS</button>
+              <button type="button" data-explain="csp" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">CSP</button>
+            </div>
+          </div>
+          <div id="headers-content" class="space-y-2.5 text-sm"></div>
+        </section>
+
+        <!-- Certificate Transparency -->
+        <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-slate-100">Certificate Transparency (crt.sh)</h2>
+            <button type="button" data-explain="ct" class="explain-btn text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Cos'è e perché conta?
+            </button>
+          </div>
+          <div id="ct-content" class="space-y-3 text-sm"></div>
+        </section>
+      </div>
+
+      <div class="space-y-6">
+        {% include "partials/ethics_panel.html" %}
+      </div>
+    </div>
+
+    <!-- Pannello etica visibile anche prima della prima scansione -->
+    <div id="ethics-standalone">
+      {% include "partials/ethics_panel.html" %}
+    </div>
+  </main>
+
+  <script src="/static/js/explain.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
